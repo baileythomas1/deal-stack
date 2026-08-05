@@ -1,26 +1,64 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Navy — base/surface/text scale */
+  --color-navy-950: #0b1b33;
+  --color-navy-900: #12233f;
+  --color-navy-700: #1e3a5f;
+  --color-navy-500: #3c5b82;
+  --color-navy-200: #c3cedd;
+  --color-navy-50: #f4f6fa;
+
+  /* Gold — single accent: CTAs + positive metrics */
+  --color-gold-600: #a9823e;
+  --color-gold-500: #c6a15b;
+  --color-gold-100: #f1e6d0;
+
+  /* Warning — distinct hue, risk flags only */
+  --color-warning-600: #b3261e;
+  --color-warning-100: #f8d7d5;
+
+  --background: var(--color-navy-50);
+  --foreground: var(--color-navy-950);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-navy-950: var(--color-navy-950);
+  --color-navy-900: var(--color-navy-900);
+  --color-navy-700: var(--color-navy-700);
+  --color-navy-500: var(--color-navy-500);
+  --color-navy-200: var(--color-navy-200);
+  --color-navy-50: var(--color-navy-50);
+  --color-gold-600: var(--color-gold-600);
+  --color-gold-500: var(--color-gold-500);
+  --color-gold-100: var(--color-gold-100);
+  --color-warning-600: var(--color-warning-600);
+  --color-warning-100: var(--color-warning-100);
+
+  /* Three brand font families */
+  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-plex-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: var(--color-navy-950);
+    --foreground: var(--color-navy-50);
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Dollar figures: dedicated tabular-lining numeral face, per PRD §19 */
+.font-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums lining-nums;
 }

@@ -1,0 +1,280 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum SubscriptionTier {
+  FREE
+  PRO
+  PREMIUM
+  ENTERPRISE
+}
+
+enum PropertyType {
+  SFH
+  DUPLEX_FOURPLEX
+  FIVE_PLUS_UNIT
+  CONDO
+}
+
+// SOLD/ARCHIVED land with the Properties list + reports features (PRD §13); scoped
+// out for now so this migration doesn't churn again when they're added.
+enum PropertyStatus {
+  ANALYZED
+  OWNED
+}
+
+enum RateType {
+  FIXED
+  VARIABLE
+}
+
+// --- Core models (PRD §13, §7.1, §7.2) ---
+
+model User {
+  id               String           @id @default(cuid())
+  clerkId          String           @unique
+  email            String           @unique
+  name             String?
+  subscriptionTier SubscriptionTier @default(FREE)
+  province         String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  portfolios    Portfolio[]
+  notifications Notification[]
+  scenarios     Scenario[]
+
+  @@map("users")
+}
+
+model Portfolio {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  properties Property[]
+  goals      Goal[]
+
+  @@index([userId])
+  @@map("portfolios")
+}
+
+model Property {
+  id           String         @id @default(cuid())
+  portfolioId  String
+  address      String
+  propertyType PropertyType
+  unitCount    Int            @default(1)
+  bedrooms     Int?
+  bathrooms    Decimal?       @db.Decimal(4, 1)
+  sqft         Int?
+  yearBuilt    Int?
+  status       PropertyStatus @default(ANALYZED)
+
+  // Purchase (PRD §7.1 "Purchase")
+  purchasePrice               Decimal?  @db.Decimal(14, 2)
+  closingDate                 DateTime?
+  closingCostsLegal           Decimal?  @db.Decimal(14, 2)
+  closingCostsInspection      Decimal?  @db.Decimal(14, 2)
+  closingCostsAppraisal       Decimal?  @db.Decimal(14, 2)
+  landTransferTax             Decimal?  @db.Decimal(14, 2)
+  landTransferTaxProvince     String?
+  firstTimeBuyerRebateApplied Boolean   @default(false)
+
+  currentValuation Decimal? @db.Decimal(14, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  portfolio   Portfolio     @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  mortgages   Mortgage[]
+  units       Unit[]
+  expenses    Expense[]
+  incomes     Income[]
+  maintenance Maintenance[]
+  documents   Document[]
+  scenarios   Scenario[]
+  tasks       Task[]
+
+  @@index([portfolioId])
+  @@map("properties")
+}
+
+model Mortgage {
+  id         String  @id @default(cuid())
+  propertyId String
+  lender     String?
+
+  principal          Decimal  @db.Decimal(14, 2)
+  downPaymentPercent Decimal? @db.Decimal(5, 2)
+
+  // CMHC (PRD §7.1 "Financing", §7.2 "CMHC premium")
+  isCmhcInsured       Boolean  @default(false)
+  cmhcPremium         Decimal? @db.Decimal(14, 2)
+  cmhcPremiumFinanced Boolean  @default(false)
+
+  interestRate       Decimal  @db.Decimal(6, 4)
+  rateType           RateType
+  amortizationMonths Int
+  termMonths         Int
+  startDate          DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@map("mortgages")
+}
+
+// --- Stubs (PRD §13) ---
+// Minimal shape only — just enough relational structure that later
+// migrations add columns instead of restructuring these tables.
+
+model Unit {
+  id         String   @id @default(cuid())
+  propertyId String
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  tenants  Tenant[]
+  leases   Lease[]
+  incomes  Income[]
+
+  @@index([propertyId])
+  @@map("units")
+}
+
+model Tenant {
+  id        String   @id @default(cuid())
+  unitId    String
+  createdAt DateTime @default(now())
+
+  unit   Unit    @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  leases Lease[]
+
+  @@index([unitId])
+  @@map("tenants")
+}
+
+model Lease {
+  id        String   @id @default(cuid())
+  unitId    String
+  tenantId  String
+  createdAt DateTime @default(now())
+
+  unit   Unit   @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([unitId])
+  @@index([tenantId])
+  @@map("leases")
+}
+
+model Expense {
+  id         String   @id @default(cuid())
+  propertyId String
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@map("expenses")
+}
+
+model Income {
+  id         String   @id @default(cuid())
+  propertyId String
+  unitId     String?
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  unit     Unit?    @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@index([unitId])
+  @@map("incomes")
+}
+
+model Maintenance {
+  id         String   @id @default(cuid())
+  propertyId String
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@map("maintenance_items")
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  propertyId String
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@map("documents")
+}
+
+model Scenario {
+  id         String   @id @default(cuid())
+  propertyId String?
+  createdBy  String?
+  createdAt  DateTime @default(now())
+
+  property Property? @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user     User?     @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([propertyId])
+  @@index([createdBy])
+  @@map("scenarios")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("notifications")
+}
+
+model Task {
+  id         String   @id @default(cuid())
+  propertyId String
+  createdAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([propertyId])
+  @@map("tasks")
+}
+
+model Goal {
+  id          String   @id @default(cuid())
+  portfolioId String
+  createdAt   DateTime @default(now())
+
+  portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+
+  @@index([portfolioId])
+  @@map("goals")
+}
