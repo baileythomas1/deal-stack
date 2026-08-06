@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getOrCreateUser } from "@/lib/get-or-create-user";
 
 export default async function DashboardPage() {
@@ -15,12 +16,12 @@ export default async function DashboardPage() {
         Nothing here yet — analyze your first property to see portfolio KPIs,
         alerts, and activity on this dashboard.
       </p>
-      <button
-        disabled
-        className="mt-4 cursor-not-allowed rounded-md bg-gold-500/50 px-5 py-2.5 text-sm font-semibold text-navy-950/60"
+      <Link
+        href="/analyzer"
+        className="mt-4 rounded-md bg-gold-500 px-5 py-2.5 text-sm font-semibold text-navy-950 hover:bg-gold-600"
       >
-        Analyze a property — coming soon
-      </button>
+        Analyze a property
+      </Link>
     </main>
   );
 }
