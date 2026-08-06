@@ -125,13 +125,15 @@ function Slider({
   unit: string;
   displayPrefix: string;
 }) {
+  const displayValue = `${value === 0 ? "0" : `${displayPrefix}${value}`}${unit}`;
+
   return (
-    <label className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1">
       <span className="flex items-center justify-between text-xs font-medium text-navy-700">
-        <span>{label}</span>
-        <span className="font-tabular text-navy-950">
-          {value === 0 ? "0" : `${displayPrefix}${value}`}
-          {unit}
+        {/* Visual only — the input's aria-label/aria-valuetext below carry the accessible name and value, so a stable name isn't churned on every drag. */}
+        <span aria-hidden="true">{label}</span>
+        <span aria-hidden="true" className="font-tabular text-navy-950">
+          {displayValue}
         </span>
       </span>
       <input
@@ -140,9 +142,11 @@ function Slider({
         max={max}
         value={value}
         onChange={(e) => onChange(e.target.valueAsNumber)}
+        aria-label={label}
+        aria-valuetext={displayValue}
         className="w-full accent-gold-500"
       />
-    </label>
+    </div>
   );
 }
 
