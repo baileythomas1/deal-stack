@@ -74,6 +74,16 @@ describe("calculateCmhcPremium", () => {
     expect(premium).toBeCloseTo(15_200, 6);
   });
 
+  it("passes the extended-amortization surcharge through to the dollar premium (30yr insured, first-time-buyer/new-build case)", () => {
+    // Same $380k/$400k/95% LTV deal as above, but on a 30-year insured
+    // amortization: 4.00% base + 0.20% surcharge = 4.20%.
+    const standard = calculateCmhcPremium(380_000, 400_000);
+    const extended = calculateCmhcPremium(380_000, 400_000, { extendedAmortization: true });
+    expect(extended).toBeCloseTo(380_000 * 0.042, 6);
+    expect(extended).toBeCloseTo(15_960, 6);
+    expect(extended - standard).toBeCloseTo(380_000 * 0.002, 6); // the surcharge alone
+  });
+
   it("throws at or above the $1.5M insurable price cap, regardless of how low the LTV is", () => {
     // $1.5M price, 30% down -> $1.05M loan, LTV only 70% — would otherwise
     // price a valid-looking 1.70% premium if the price cap weren't enforced.
