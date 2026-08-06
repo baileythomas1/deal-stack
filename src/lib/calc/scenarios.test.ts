@@ -187,7 +187,7 @@ describe("Scenario 3: straight rental SFH, CMHC-insured, 5-year hold with sale",
   const downPayment = calculateDownPayment(price, downPaymentRate);
   const baseMortgage = calculateMortgageAmount(price, downPayment);
   const ltv = calculateLoanToValue(baseMortgage, price);
-  const cmhcPremium = calculateCmhcPremium(baseMortgage, ltv);
+  const cmhcPremium = calculateCmhcPremium(baseMortgage, price);
   const mortgageAmount = calculateMortgageAmount(price, downPayment, cmhcPremium, true);
 
   const monthlyPayment = calculateMonthlyMortgagePayment(mortgageAmount, interestRate, amortMonths);

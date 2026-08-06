@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  calculateCmhcMinimumDownPayment,
   calculateCmhcPremium,
   calculateDownPayment,
   calculateDSCR,
   calculateLoanToValue,
   calculateMonthlyMortgagePayment,
   calculateMortgageAmount,
+  checkCmhcEligibility,
   generateAmortizationSchedule,
   getCmhcPremiumRate,
   getDscrRating,
@@ -67,9 +69,64 @@ describe("getCmhcPremiumRate", () => {
 describe("calculateCmhcPremium", () => {
   it("applies the tiered rate to the mortgage amount (95% LTV example)", () => {
     // $400k price, 5% down -> $380k loan, LTV 95% -> 4.00% premium.
-    const premium = calculateCmhcPremium(380_000, 0.95);
+    const premium = calculateCmhcPremium(380_000, 400_000);
     expect(premium).toBeCloseTo(380_000 * 0.04, 6);
     expect(premium).toBeCloseTo(15_200, 6);
+  });
+
+  it("throws at or above the $1.5M insurable price cap, regardless of how low the LTV is", () => {
+    // $1.5M price, 30% down -> $1.05M loan, LTV only 70% — would otherwise
+    // price a valid-looking 1.70% premium if the price cap weren't enforced.
+    expect(() => calculateCmhcPremium(1_050_000, 1_500_000)).toThrow(/insurable price cap/);
+    expect(() => calculateCmhcPremium(1_000_000, 2_000_000)).toThrow(/insurable price cap/);
+  });
+
+  it("does not throw just under the price cap", () => {
+    expect(() => calculateCmhcPremium(1_000_000, 1_499_999)).not.toThrow();
+  });
+});
+
+describe("calculateCmhcMinimumDownPayment", () => {
+  it("5% on the first $500,000", () => {
+    expect(calculateCmhcMinimumDownPayment(400_000)).toBeCloseTo(20_000, 6);
+  });
+
+  it("5% on the first $500k + 10% on the portion above, up to the cap", () => {
+    // 500,000 * 5% + (900,000 - 500,000) * 10% = 25,000 + 40,000 = 65,000
+    expect(calculateCmhcMinimumDownPayment(900_000)).toBeCloseTo(65_000, 6);
+  });
+
+  it("throws at or above the price cap", () => {
+    expect(() => calculateCmhcMinimumDownPayment(1_500_000)).toThrow(/insurable price cap/);
+  });
+});
+
+describe("checkCmhcEligibility", () => {
+  it("ineligible above the price cap, independent of down payment size", () => {
+    const result = checkCmhcEligibility(1_600_000, 500_000);
+    expect(result.eligible).toBe(false);
+    expect(result.minimumDownPayment).toBeNull();
+    expect(result.reasons[0]).toMatch(/insurable price cap/);
+  });
+
+  it("ineligible when down payment is below the tiered minimum", () => {
+    // $900k requires $65,000 minimum; offering only $50,000.
+    const result = checkCmhcEligibility(900_000, 50_000);
+    expect(result.eligible).toBe(false);
+    expect(result.minimumDownPayment).toBeCloseTo(65_000, 6);
+    expect(result.reasons.some((r) => r.includes("below the required minimum"))).toBe(true);
+  });
+
+  it("eligible when price and down payment both clear the bar", () => {
+    const result = checkCmhcEligibility(400_000, 20_000);
+    expect(result.eligible).toBe(true);
+    expect(result.reasons).toHaveLength(0);
+    expect(result.minimumDownPayment).toBeCloseTo(20_000, 6);
+  });
+
+  it("exactly meeting the minimum down payment is eligible (not below it)", () => {
+    const result = checkCmhcEligibility(400_000, 20_000);
+    expect(result.eligible).toBe(true);
   });
 });
 

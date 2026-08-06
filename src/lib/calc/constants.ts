@@ -25,6 +25,20 @@ export const CMHC_EXTENDED_AMORTIZATION_SURCHARGE = 0.002;
 /** CMHC will not insure a mortgage above this loan-to-value (fraction). */
 export const CMHC_MAX_INSURABLE_LTV = 0.95;
 
+/** CMHC will not insure a purchase at or above this price, regardless of LTV. */
+export const CMHC_MAX_INSURABLE_PRICE = 1_500_000;
+
+/**
+ * Minimum down payment CMHC requires for an insured (high-ratio) mortgage:
+ * 5% on the portion of price up to $500,000, 10% on the portion from
+ * $500,000 up to the $1,500,000 insurable price cap. Same marginal-bracket
+ * shape as land transfer tax, reused via `calculateMarginalTax`.
+ */
+export const CMHC_MINIMUM_DOWN_PAYMENT_TIERS: MarginalBracket[] = [
+  { upTo: 500_000, rate: 0.05 },
+  { upTo: 1_500_000, rate: 0.1 },
+];
+
 /**
  * Land transfer tax marginal brackets, keyed by province. Only Ontario is
  * populated — DealStack's V1 launch depth is Ontario-only per the PRD.

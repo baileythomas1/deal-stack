@@ -1,4 +1,4 @@
-import { calculateCmhcPremium, calculateLoanToValue, calculateMonthlyMortgagePayment, calculateMortgageAmount } from "./mortgage";
+import { calculateCmhcPremium, calculateMonthlyMortgagePayment, calculateMortgageAmount } from "./mortgage";
 import { calculateLandTransferTax } from "./land-transfer-tax";
 import type { ProvinceCode } from "./types";
 
@@ -77,9 +77,8 @@ export interface MaxOfferPriceInput {
 function cashOnCashAtPrice(price: number, params: MaxOfferPriceInput): number {
   const downPayment = price * params.downPaymentRate;
   const baseMortgage = calculateMortgageAmount(price, downPayment);
-  const ltv = calculateLoanToValue(baseMortgage, price);
 
-  const cmhcPremium = params.isCmhcInsured ? calculateCmhcPremium(baseMortgage, ltv) : 0;
+  const cmhcPremium = params.isCmhcInsured ? calculateCmhcPremium(baseMortgage, price) : 0;
   const mortgageAmount =
     params.isCmhcInsured && params.cmhcPremiumFinanced ? baseMortgage + cmhcPremium : baseMortgage;
 
