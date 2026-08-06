@@ -199,6 +199,93 @@ export function generateAmortizationSchedule(
   return schedule;
 }
 
+/**
+ * Amortization schedule under a FIXED monthly payment amount (base payment
+ * + extra), rather than one derived from a target amortization length —
+ * used for the Mortgage tab's payoff calculator ("what if I pay $X extra a
+ * month"). Stops as soon as the balance is paid off, so the schedule length
+ * itself is the payoff timeline. `maxMonths` is a safety cap; if
+ * `monthlyPayment` doesn't even cover the first month's interest the loan
+ * would never amortize, so this throws rather than looping forever.
+ */
+export function generateAmortizationScheduleWithFixedPayment(
+  principal: number,
+  annualInterestRate: number,
+  monthlyPayment: number,
+  maxMonths = 600
+): AmortizationPayment[] {
+  const i = annualInterestRate === 0 ? 0 : semiAnnualToMonthlyRate(annualInterestRate);
+
+  const schedule: AmortizationPayment[] = [];
+  let balance = principal;
+
+  for (let n = 1; n <= maxMonths; n++) {
+    const interest = balance * i;
+    if (monthlyPayment <= interest) {
+      throw new Error(
+        `generateAmortizationScheduleWithFixedPayment: monthly payment of ${monthlyPayment} does not cover month ${n}'s interest of ${interest} — this loan would never amortize`
+      );
+    }
+    const principalPortion = Math.min(monthlyPayment - interest, balance);
+    balance -= principalPortion;
+    schedule.push({
+      paymentNumber: n,
+      interest,
+      principal: principalPortion,
+      payment: interest + principalPortion,
+      balance,
+    });
+    if (balance <= 0) break;
+  }
+
+  if (schedule[schedule.length - 1]?.balance > 0) {
+    throw new Error(`generateAmortizationScheduleWithFixedPayment: did not pay off within ${maxMonths} months`);
+  }
+
+  return schedule;
+}
+
+export interface PayoffComparisonResult {
+  baselinePayoffMonths: number;
+  acceleratedPayoffMonths: number;
+  monthsSaved: number;
+  baselineTotalInterest: number;
+  acceleratedTotalInterest: number;
+  interestSaved: number;
+}
+
+/**
+ * Compares the standard amortization payoff against paying `extraMonthlyPayment`
+ * on top of the regular payment every month — the Mortgage tab's payoff
+ * calculator (PRD §9).
+ */
+export function calculatePayoffComparison(
+  principal: number,
+  annualInterestRate: number,
+  amortizationMonths: number,
+  extraMonthlyPayment: number
+): PayoffComparisonResult {
+  const basePayment = calculateMonthlyMortgagePayment(principal, annualInterestRate, amortizationMonths);
+  const baselineSchedule = generateAmortizationSchedule(principal, annualInterestRate, amortizationMonths);
+  const acceleratedSchedule = generateAmortizationScheduleWithFixedPayment(
+    principal,
+    annualInterestRate,
+    basePayment + extraMonthlyPayment
+  );
+
+  const baselineTotalInterest = baselineSchedule.reduce((sum, p) => sum + p.interest, 0);
+  const acceleratedTotalInterest = acceleratedSchedule.reduce((sum, p) => sum + p.interest, 0);
+
+  return {
+    baselinePayoffMonths: baselineSchedule.length,
+    acceleratedPayoffMonths: acceleratedSchedule.length,
+    monthsSaved: baselineSchedule.length - acceleratedSchedule.length,
+    baselineTotalInterest,
+    acceleratedTotalInterest,
+    interestSaved: baselineTotalInterest - acceleratedTotalInterest,
+  };
+}
+
 /** Sum of the principal portion paid across a range of payments (e.g. year 1 = payments 1-12). */
 export function sumPrincipalPaid(schedule: AmortizationPayment[], fromPayment: number, toPayment: number): number {
   return schedule

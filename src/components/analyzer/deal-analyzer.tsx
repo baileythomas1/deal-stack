@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { computeAnalysis } from "./compute-analysis";
+import { ConvertToOwnedButton } from "./convert-to-owned-button";
 import { DealAnalyzerForm } from "./deal-analyzer-form";
 import { ResultsPanel } from "./results-panel";
 import { SensitivityPanel } from "./sensitivity-panel";
@@ -23,6 +24,7 @@ export function DealAnalyzer() {
       </div>
 
       <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
+        <ConvertToOwnedButton form={form} />
         <ResultsPanel result={result} form={form} />
         <SensitivityPanel form={form} />
       </div>

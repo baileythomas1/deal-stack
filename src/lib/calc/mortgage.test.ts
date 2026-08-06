@@ -7,8 +7,10 @@ import {
   calculateLoanToValue,
   calculateMonthlyMortgagePayment,
   calculateMortgageAmount,
+  calculatePayoffComparison,
   checkCmhcEligibility,
   generateAmortizationSchedule,
+  generateAmortizationScheduleWithFixedPayment,
   getCmhcPremiumRate,
   getDscrRating,
   semiAnnualToMonthlyRate,
@@ -231,5 +233,71 @@ describe("calculateDSCR + getDscrRating", () => {
     expect(getDscrRating(1.2)).toBe("amber");
     expect(getDscrRating(1.25)).toBe("green");
     expect(getDscrRating(1.5)).toBe("green");
+  });
+});
+
+describe("generateAmortizationScheduleWithFixedPayment", () => {
+  it("at the exact standard payment, matches generateAmortizationSchedule's length and total interest", () => {
+    // Hand-verified: feeding the formula-derived payment back in as a fixed
+    // payment must reproduce the standard schedule exactly.
+    const standardPayment = calculateMonthlyMortgagePayment(300_000, 0.05, 300);
+    const standard = generateAmortizationSchedule(300_000, 0.05, 300);
+    const fixed = generateAmortizationScheduleWithFixedPayment(300_000, 0.05, standardPayment);
+
+    expect(fixed).toHaveLength(standard.length);
+    const standardTotalInterest = standard.reduce((s, p) => s + p.interest, 0);
+    const fixedTotalInterest = fixed.reduce((s, p) => s + p.interest, 0);
+    expect(fixedTotalInterest).toBeCloseTo(standardTotalInterest, 2);
+    expect(fixed[fixed.length - 1].balance).toBeCloseTo(0, 6);
+  });
+
+  it("a higher fixed payment pays off sooner, hand-verified against independent computation", () => {
+    // Independently computed (separate script, not this codebase):
+    // $300k @ 5%/25yr, base payment $1,744.81 + $300 extra => payoff in
+    // 226 months (vs. 300 baseline), total interest $161,561.29.
+    const standardPayment = calculateMonthlyMortgagePayment(300_000, 0.05, 300);
+    const schedule = generateAmortizationScheduleWithFixedPayment(300_000, 0.05, standardPayment + 300);
+
+    expect(schedule).toHaveLength(226);
+    const totalInterest = schedule.reduce((s, p) => s + p.interest, 0);
+    expect(totalInterest).toBeCloseTo(161_561.29, 1);
+    expect(schedule[schedule.length - 1].balance).toBeCloseTo(0, 6);
+  });
+
+  it("throws if the payment doesn't cover the first month's interest", () => {
+    // $300k @ 5% -> first month interest is ~$1,237; a $500 payment can't cover it.
+    expect(() => generateAmortizationScheduleWithFixedPayment(300_000, 0.05, 500)).toThrow(/does not cover/);
+  });
+
+  it("throws if payoff would take longer than maxMonths", () => {
+    const standardPayment = calculateMonthlyMortgagePayment(300_000, 0.05, 300);
+    expect(() => generateAmortizationScheduleWithFixedPayment(300_000, 0.05, standardPayment, 100)).toThrow(/did not pay off within/);
+  });
+});
+
+describe("calculatePayoffComparison", () => {
+  // Hand-verified: $300k @ 5%/25yr, +$300/mo extra => 74 months saved,
+  // $61,883.20 interest saved (independently computed, separate script).
+  it("$300 extra/month on $300k @ 5%/25yr", () => {
+    const result = calculatePayoffComparison(300_000, 0.05, 300, 300);
+
+    expect(result.baselinePayoffMonths).toBe(300);
+    expect(result.acceleratedPayoffMonths).toBe(226);
+    expect(result.monthsSaved).toBe(74);
+    expect(result.baselineTotalInterest).toBeCloseTo(223_444.49, 1);
+    expect(result.acceleratedTotalInterest).toBeCloseTo(161_561.29, 1);
+    expect(result.interestSaved).toBeCloseTo(61_883.20, 1);
+  });
+
+  it("zero extra payment produces zero savings", () => {
+    const result = calculatePayoffComparison(300_000, 0.05, 300, 0);
+    expect(result.monthsSaved).toBe(0);
+    expect(result.interestSaved).toBeCloseTo(0, 6);
+  });
+
+  it("baseline total interest matches the total-payments-minus-principal identity", () => {
+    const standardPayment = calculateMonthlyMortgagePayment(300_000, 0.05, 300);
+    const result = calculatePayoffComparison(300_000, 0.05, 300, 0);
+    expect(result.baselineTotalInterest).toBeCloseTo(300 * standardPayment - 300_000, 4);
   });
 });

@@ -96,6 +96,15 @@ model Property {
 
   currentValuation Decimal? @db.Decimal(14, 2)
 
+  // Underwriting snapshot, carried over from the Deal Analyzer at
+  // conversion time (PRD §9 Overview: "snapshot: current cash flow").
+  // Deliberately a frozen aggregate, not itemized — itemized/live actuals
+  // are the Rent Roll + Financials tabs' job (out of scope this round).
+  underwrittenGrossAnnualRent        Decimal? @db.Decimal(14, 2)
+  underwrittenOtherAnnualIncome      Decimal? @db.Decimal(14, 2)
+  underwrittenVacancyRate            Decimal? @db.Decimal(5, 4)
+  underwrittenOperatingExpensesTotal Decimal? @db.Decimal(14, 2)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

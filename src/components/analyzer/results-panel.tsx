@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { AnalysisResult } from "./compute-analysis";
-import { formatCurrency, formatPercent, formatRatio, formatScore } from "./format";
+import { formatCurrency, formatPercent, formatRatio, formatScore } from "@/lib/format";
 import { MetricRow } from "./metric-row";
 import type { AnalyzerFormState } from "./types";
 

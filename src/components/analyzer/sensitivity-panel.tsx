@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { computeAnalysis } from "./compute-analysis";
-import { formatCurrency, formatPercent } from "./format";
+import { formatCurrency, formatPercent } from "@/lib/format";
 import type { AnalyzerFormState } from "./types";
 
 /**

@@ -101,6 +101,7 @@ export function DealAnalyzerForm({ form, setForm }: { form: AnalyzerFormState; s
 
       <FormSection title="Financing">
         <FieldGrid>
+          <TextField label="Lender" value={form.financing.lender} onChange={(lender) => updateFinancing({ lender })} placeholder="e.g. TD, Scotiabank, MCAP" />
           <PercentField label="Down payment" valueFraction={form.financing.downPaymentRate} onChangeFraction={(downPaymentRate) => updateFinancing({ downPaymentRate })} max={100} />
           <PercentField label="Interest rate" valueFraction={form.financing.interestRate} onChangeFraction={(interestRate) => updateFinancing({ interestRate })} max={25} />
           <SelectField

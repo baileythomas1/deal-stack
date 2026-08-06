@@ -49,6 +49,7 @@ export interface AnalyzerFormState {
     isFirstTimeBuyer: boolean;
   };
   financing: {
+    lender: string;
     downPaymentRate: number;
     isCmhcInsured: boolean;
     cmhcPremiumFinanced: boolean;
@@ -119,6 +120,7 @@ export function defaultFormState(): AnalyzerFormState {
       isFirstTimeBuyer: true,
     },
     financing: {
+      lender: "",
       downPaymentRate: 0.2,
       isCmhcInsured: false,
       cmhcPremiumFinanced: true,
