@@ -38,6 +38,17 @@ enum RateType {
   VARIABLE
 }
 
+enum LeaseStatus {
+  ACTIVE
+  ENDED
+}
+
+enum RentPaymentStatus {
+  PAID
+  LATE
+  UNPAID
+}
+
 // --- Core models (PRD §13, §7.1, §7.2) ---
 
 model User {
@@ -150,14 +161,18 @@ model Mortgage {
   @@map("mortgages")
 }
 
-// --- Stubs (PRD §13) ---
-// Minimal shape only — just enough relational structure that later
-// migrations add columns instead of restructuring these tables.
+// --- Unit / Tenant / Lease (PRD §13, §9 Rent Roll) ---
 
 model Unit {
   id         String   @id @default(cuid())
   propertyId String
-  createdAt  DateTime @default(now())
+  label      String
+  bedrooms   Int?
+  bathrooms  Decimal? @db.Decimal(4, 1)
+  sqft       Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
   tenants  Tenant[]
@@ -169,9 +184,14 @@ model Unit {
 }
 
 model Tenant {
-  id        String   @id @default(cuid())
-  unitId    String
+  id     String  @id @default(cuid())
+  unitId String
+  name   String
+  email  String?
+  phone  String?
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   unit   Unit    @relation(fields: [unitId], references: [id], onDelete: Cascade)
   leases Lease[]
@@ -181,10 +201,26 @@ model Tenant {
 }
 
 model Lease {
-  id        String   @id @default(cuid())
-  unitId    String
-  tenantId  String
+  id       String @id @default(cuid())
+  unitId   String
+  tenantId String
+
+  startDate     DateTime
+  endDate       DateTime?
+  rentAmount    Decimal     @db.Decimal(10, 2)
+  depositAmount Decimal?    @db.Decimal(10, 2)
+  rentDueDay    Int         @default(1)
+  status        LeaseStatus @default(ACTIVE)
+
+  paymentStatus RentPaymentStatus @default(UNPAID)
+
+  // Ontario rent-increase-guideline compliance (PRD §13 validation rules).
+  lastRentIncreaseDate          DateTime?
+  lastIncreaseWasAboveGuideline Boolean   @default(false)
+  lastIncreaseOverrideReason    String?
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   unit   Unit   @relation(fields: [unitId], references: [id], onDelete: Cascade)
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)

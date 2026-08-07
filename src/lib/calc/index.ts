@@ -6,3 +6,4 @@ export * from "./income-expenses";
 export * from "./returns";
 export * from "./strategies";
 export * from "./scores";
+export * from "./rent-increase";

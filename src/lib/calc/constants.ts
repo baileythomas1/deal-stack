@@ -123,3 +123,20 @@ export const DSCR_THRESHOLDS = {
   red: 1.0,
   amber: 1.25,
 } as const;
+
+/**
+ * Ontario's annual rent increase guideline — the maximum % a landlord can
+ * raise rent for a sitting tenant without Landlord and Tenant Board
+ * approval, published yearly by the Ontario government. Isolated here as
+ * an updatable table, same as the CMHC premium schedule — verify against
+ * the current posting at ontario.ca before relying on a given year's rate.
+ * `getOntarioRentIncreaseGuideline` (rent-increase.ts) falls back to the
+ * most recent known year (and says so) rather than guessing at an
+ * unconfirmed figure for a year not listed here.
+ */
+export const ONTARIO_RENT_INCREASE_GUIDELINE_BY_YEAR: Record<number, number> = {
+  2022: 0.012,
+  2023: 0.025,
+  2024: 0.025,
+  2025: 0.025,
+};
