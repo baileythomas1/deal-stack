@@ -313,13 +313,27 @@ model Task {
   @@map("tasks")
 }
 
+enum GoalMetric {
+  TOTAL_MONTHLY_CASH_FLOW
+  TOTAL_EQUITY
+  PROPERTY_COUNT
+}
+
+// Deliberately minimal (Dashboard §6 "Goal tracker stub"): one goal per
+// portfolio (enforced below, not just by convention), one of three
+// portfolio-level metrics. No goal history/versioning yet.
 model Goal {
-  id          String   @id @default(cuid())
+  id          String     @id @default(cuid())
   portfolioId String
-  createdAt   DateTime @default(now())
+  metric      GoalMetric
+  targetValue Decimal    @db.Decimal(14, 2)
+  targetDate  DateTime?
+  label       String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
   portfolio Portfolio @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
 
-  @@index([portfolioId])
+  @@unique([portfolioId])
   @@map("goals")
 }
