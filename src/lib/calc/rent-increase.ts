@@ -30,9 +30,16 @@ export function getOntarioRentIncreaseGuideline(year: number): OntarioGuidelineL
   return { rate: ONTARIO_RENT_INCREASE_GUIDELINE_BY_YEAR[mostRecentKnownYear], year: mostRecentKnownYear, isFallback: true };
 }
 
-/** Maximum rent a guideline-compliant increase can reach, given the current rent and guideline rate (fraction). */
+/**
+ * Maximum rent a guideline-compliant increase can reach, given the current
+ * rent and guideline rate (fraction). Rounded to the cent: rent is always
+ * a whole-cent amount, and comparing raw floating-point products against a
+ * user-entered dollar figure is a real bug, not a theoretical one — e.g.
+ * 2000 * 1.021 is 2041.9999999999998 in IEEE 754, which would flag an
+ * exact $2,042 increase as above-guideline when it's precisely at the cap.
+ */
 export function calculateMaxGuidelineRent(currentRent: number, guidelineRate: number): number {
-  return currentRent * (1 + guidelineRate);
+  return Math.round(currentRent * (1 + guidelineRate) * 100) / 100;
 }
 
 /** True if `proposedRent` exceeds what the guideline allows — the trigger for requiring an override + reason (PRD §13). */

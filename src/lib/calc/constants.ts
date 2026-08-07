@@ -139,4 +139,6 @@ export const ONTARIO_RENT_INCREASE_GUIDELINE_BY_YEAR: Record<number, number> = {
   2023: 0.025,
   2024: 0.025,
   2025: 0.025,
+  // Lowered from 2025's 2.5% — confirmed, not a repeat of the prior year.
+  2026: 0.021,
 };
