@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { formatCurrency } from "@/lib/format";
 import type { CashFlowChartDatum } from "@/lib/dashboard/aggregate";
@@ -22,8 +23,25 @@ export function CashFlowChart({
   totalMonthlyCashFlow: number;
   propertiesMissingCashFlowDataCount: number;
 }) {
+  const router = useRouter();
   const hatchId = useId();
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+
+  /**
+   * SVG `<a>` elements are focusable and navigate on click, but — unlike
+   * HTML anchors — don't reliably activate on Enter/Space across browsers
+   * (SVGAElement doesn't get the same built-in keyboard-activation wiring
+   * HTMLAnchorElement does). This is the explicit fallback so keyboard
+   * navigation actually works, not just mouse click.
+   */
+  function handleBarKeyDown(href: string) {
+    return (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        router.push(href);
+      }
+    };
+  }
 
   const BAR_WIDTH = 22;
   const BAND_WIDTH = 64;
@@ -82,7 +100,7 @@ export function CashFlowChart({
             if (datum.monthlyCashFlow === null) {
               const y = BASELINE_Y - NO_DATA_BAR_HEIGHT;
               return (
-                <a key={key} href={`/properties/${datum.propertyId}`} tabIndex={0}>
+                <a key={key} href={`/properties/${datum.propertyId}`} tabIndex={0} onKeyDown={handleBarKeyDown(`/properties/${datum.propertyId}`)}>
                   <rect
                     x={x}
                     y={y}
@@ -112,7 +130,7 @@ export function CashFlowChart({
             const labelY = isPositive ? y - 6 : y + height + 12;
 
             return (
-              <a key={key} href={`/properties/${datum.propertyId}`} tabIndex={0}>
+              <a key={key} href={`/properties/${datum.propertyId}`} tabIndex={0} onKeyDown={handleBarKeyDown(`/properties/${datum.propertyId}`)}>
                 <rect
                   x={x}
                   y={y}
@@ -165,6 +183,8 @@ export function CashFlowChart({
                 onFocus={() => setHoveredKey("__total__")}
                 onBlur={() => setHoveredKey(null)}
                 tabIndex={0}
+                role="img"
+                aria-label={`Portfolio total: ${formatCurrency(totalMonthlyCashFlow)} per month`}
               >
                 <rect
                   x={totalX}
