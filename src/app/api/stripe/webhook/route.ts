@@ -43,16 +43,18 @@ export async function POST(req: Request) {
     }
 
     case "customer.subscription.updated": {
+      // Only the customer/subscription IDs are trusted from the payload — the status itself
+      // is re-fetched fresh inside syncSubscriptionForCustomer (see its doc comment for why).
       const subscription = event.data.object as Stripe.Subscription;
       const customerId = typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id;
-      await syncSubscriptionForCustomer(customerId, subscription);
+      await syncSubscriptionForCustomer(customerId, subscription.id);
       break;
     }
 
     case "customer.subscription.deleted": {
       const subscription = event.data.object as Stripe.Subscription;
       const customerId = typeof subscription.customer === "string" ? subscription.customer : subscription.customer.id;
-      await clearSubscriptionForCustomer(customerId);
+      await clearSubscriptionForCustomer(customerId, subscription.id);
       break;
     }
 

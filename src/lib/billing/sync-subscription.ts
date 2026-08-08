@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { stripe } from "./stripe-client";
 import { resolveSubscriptionTier } from "./resolve-subscription-tier";
 import type Stripe from "stripe";
 
@@ -33,18 +34,38 @@ export async function linkCustomerToUser(userId: string, customerId: string, sub
   });
 }
 
-/** Recomputes tier from current status on every subscription change (upgrade, downgrade, past_due, resume). */
-export async function syncSubscriptionForCustomer(customerId: string, subscription: Stripe.Subscription): Promise<void> {
+/**
+ * Recomputes tier from Stripe's CURRENT subscription state — fetched fresh
+ * here via `retrieve`, never read off the webhook event's own payload.
+ * Stripe doesn't guarantee delivery order, so a stale "active" event can be
+ * redelivered after a newer cancellation has already downgraded the user;
+ * trusting that stale payload would incorrectly re-upgrade them. A fresh
+ * `retrieve()` always reflects Stripe's actual current state regardless of
+ * which event triggered the call, so even an out-of-order delivery
+ * resolves to the truth. Same pattern `linkCustomerToUser` already relies
+ * on (there, the retrieve happens in the webhook route before calling it).
+ */
+export async function syncSubscriptionForCustomer(customerId: string, subscriptionId: string): Promise<void> {
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
   await prisma.user.updateMany({
     where: { stripeCustomerId: customerId },
     data: { subscriptionTier: resolveSubscriptionTier(subscription.status), stripeSubscriptionId: subscription.id },
   });
 }
 
-/** Subscription fully deleted — force FREE, clear the subscription id, but keep the customer id so a future resubscribe reuses it. */
-export async function clearSubscriptionForCustomer(customerId: string): Promise<void> {
+/**
+ * Subscription deleted — re-verifies via the same fresh-retrieve pattern as
+ * `syncSubscriptionForCustomer` (a canceled subscription remains
+ * retrievable, so this reliably reports `status: "canceled"`), then
+ * unconditionally clears `stripeSubscriptionId` regardless of the
+ * retrieved status, keeping `stripeCustomerId` so a future resubscribe
+ * reuses the same Stripe customer rather than pointing at a dead
+ * subscription id.
+ */
+export async function clearSubscriptionForCustomer(customerId: string, subscriptionId: string): Promise<void> {
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
   await prisma.user.updateMany({
     where: { stripeCustomerId: customerId },
-    data: { subscriptionTier: "FREE", stripeSubscriptionId: null },
+    data: { subscriptionTier: resolveSubscriptionTier(subscription.status), stripeSubscriptionId: null },
   });
 }
