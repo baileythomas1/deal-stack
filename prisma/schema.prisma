@@ -49,6 +49,22 @@ enum RentPaymentStatus {
   UNPAID
 }
 
+enum Currency {
+  CAD
+  USD
+}
+
+enum UnitSystem {
+  IMPERIAL
+  METRIC
+}
+
+enum ExperienceLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
 // --- Core models (PRD §13, §7.1, §7.2) ---
 
 model User {
@@ -63,6 +79,9 @@ model User {
   stripeCustomerId     String?          @unique
   stripeSubscriptionId String?          @unique
   province             String?
+  currency             Currency         @default(CAD)
+  unitSystem           UnitSystem       @default(IMPERIAL)
+  experienceLevel      ExperienceLevel  @default(BEGINNER)
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
 
@@ -296,13 +315,29 @@ model Scenario {
   @@map("scenarios")
 }
 
+// Live mirror of `computeDashboardAlerts`'s currently-active alerts, keyed by
+// each alert's own deterministic `id` as `sourceKey` — persistence exists
+// solely to carry `read` state across recomputation (nothing else the
+// alerts engine produces needs to survive a page reload). `kind`/`severity`
+// are plain strings (typed as AlertKind/AlertSeverity at the call site in
+// src/lib/notifications/sync.ts), not enums, since that TS union is owned
+// and evolved by src/lib/dashboard/alerts.ts, not this schema.
 model Notification {
-  id        String   @id @default(cuid())
-  userId    String
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  userId     String
+  sourceKey  String
+  kind       String
+  severity   String
+  message    String
+  href       String
+  propertyId String?
+  read       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, sourceKey])
   @@index([userId])
   @@map("notifications")
 }

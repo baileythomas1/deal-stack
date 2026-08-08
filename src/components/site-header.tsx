@@ -35,6 +35,24 @@ export function SiteHeader() {
             >
               Dashboard
             </Link>
+            <Link
+              href="/notifications"
+              className="text-sm font-medium text-navy-50/80 hover:text-navy-50"
+            >
+              Notifications
+            </Link>
+            <Link
+              href="/settings"
+              className="text-sm font-medium text-navy-50/80 hover:text-navy-50"
+            >
+              Settings
+            </Link>
+            <Link
+              href="/profile"
+              className="text-sm font-medium text-navy-50/80 hover:text-navy-50"
+            >
+              Profile
+            </Link>
             <UserButton />
           </Show>
         </nav>

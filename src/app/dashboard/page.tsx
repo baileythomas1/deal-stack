@@ -3,6 +3,7 @@ import { getDashboardDataForCurrentUser } from "@/lib/dashboard/get-dashboard-da
 import { computeCashFlowChartData, computeGoalProgress, computePortfolioSummary } from "@/lib/dashboard/aggregate";
 import { computeDashboardAlerts } from "@/lib/dashboard/alerts";
 import { computeActivityFeed } from "@/lib/dashboard/activity";
+import { syncNotificationsForUser } from "@/lib/notifications/sync";
 import { DashboardEmptyState } from "@/components/dashboard/empty-state";
 import { PortfolioSummaryStrip } from "@/components/dashboard/portfolio-summary";
 import { PropertyList } from "@/components/dashboard/property-list";
@@ -23,6 +24,7 @@ export default async function DashboardPage() {
   const { properties, goal } = data;
   const summary = computePortfolioSummary(properties);
   const alerts = computeDashboardAlerts(properties);
+  if (user) await syncNotificationsForUser(user.id, alerts);
   const activity = computeActivityFeed(properties);
   const chartData = computeCashFlowChartData(properties);
   const goalProgress = goal ? computeGoalProgress(goal, summary) : null;
