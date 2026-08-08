@@ -24,6 +24,12 @@ export function SiteHeader() {
           </Show>
           <Show when="signed-in">
             <Link
+              href="/billing"
+              className="text-sm font-medium text-navy-50/80 hover:text-navy-50"
+            >
+              Billing
+            </Link>
+            <Link
               href="/dashboard"
               className="text-sm font-medium text-navy-50/80 hover:text-navy-50"
             >

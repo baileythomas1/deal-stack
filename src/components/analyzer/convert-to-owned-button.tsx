@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { PROPERTY_LIMIT_ERROR_MESSAGE } from "@/lib/billing/constants";
 import { convertAnalysisToProperty } from "./convert-to-property";
 import type { AnalyzerFormState } from "./types";
 
@@ -10,6 +12,7 @@ export function ConvertToOwnedButton({ form }: { form: AnalyzerFormState }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const isLimitReached = error === PROPERTY_LIMIT_ERROR_MESSAGE;
 
   function handleClick() {
     setError(null);
@@ -39,7 +42,18 @@ export function ConvertToOwnedButton({ form }: { form: AnalyzerFormState }) {
           {isPending ? "Converting…" : "Convert to Owned Property"}
         </button>
       </div>
-      {error && <p className="mt-2 text-xs font-medium text-warning-600">{error}</p>}
+      {error && !isLimitReached && <p className="mt-2 text-xs font-medium text-warning-600">{error}</p>}
+      {isLimitReached && (
+        <div className="mt-3 rounded-md border border-warning-600 bg-warning-100 p-3">
+          <p className="text-xs font-medium text-warning-600">{PROPERTY_LIMIT_ERROR_MESSAGE}</p>
+          <Link
+            href="/billing"
+            className="mt-2 inline-block rounded-md bg-navy-950 px-3 py-1.5 text-xs font-semibold text-navy-50 hover:bg-navy-900"
+          >
+            Upgrade to Pro
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

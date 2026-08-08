@@ -52,14 +52,19 @@ enum RentPaymentStatus {
 // --- Core models (PRD §13, §7.1, §7.2) ---
 
 model User {
-  id               String           @id @default(cuid())
-  clerkId          String           @unique
-  email            String           @unique
-  name             String?
-  subscriptionTier SubscriptionTier @default(FREE)
-  province         String?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  id                   String           @id @default(cuid())
+  clerkId              String           @unique
+  email                String           @unique
+  name                 String?
+  subscriptionTier     SubscriptionTier @default(FREE)
+  // Nullable + unique: unset until a user's first successful Stripe Checkout.
+  // Postgres allows multiple NULLs under a unique constraint, so this is
+  // safe for the many users who never subscribe.
+  stripeCustomerId     String?          @unique
+  stripeSubscriptionId String?          @unique
+  province             String?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
 
   portfolios    Portfolio[]
   notifications Notification[]

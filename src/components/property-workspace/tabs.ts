@@ -64,6 +64,6 @@ export const PROPERTY_TABS: PropertyTab[] = [
     slug: "analytics",
     label: "Analytics",
     description: "Property-specific version of the Deal Analyzer metrics, populated with actuals instead of projections.",
-    isBuilt: false,
+    isBuilt: true,
   },
 ];

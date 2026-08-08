@@ -3,6 +3,8 @@
 import { prisma } from "@/lib/prisma";
 import { getOrCreateUser } from "@/lib/get-or-create-user";
 import { getOrCreateDefaultPortfolio } from "@/lib/properties/get-or-create-portfolio";
+import { checkPropertyCountGate } from "@/lib/billing/check-property-count-gate";
+import { PROPERTY_LIMIT_ERROR_MESSAGE } from "@/lib/billing/constants";
 import { computeAnalysis } from "./compute-analysis";
 import type { AnalyzerFormState } from "./types";
 
@@ -24,6 +26,11 @@ export async function convertAnalysisToProperty(form: AnalyzerFormState): Promis
   const user = await getOrCreateUser();
   if (!user) {
     throw new Error("You must be signed in to convert an analysis to a property.");
+  }
+
+  const gate = await checkPropertyCountGate(user.id, user.subscriptionTier);
+  if (!gate.allowed) {
+    throw new Error(PROPERTY_LIMIT_ERROR_MESSAGE);
   }
 
   const portfolio = await getOrCreateDefaultPortfolio(user.id);
