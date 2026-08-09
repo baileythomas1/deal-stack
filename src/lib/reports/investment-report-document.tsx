@@ -157,8 +157,8 @@ export function InvestmentReportDocument({ property, metrics, showWatermark, gen
 
         <Section title="Key Returns">
           <Field label="Cap rate" value={pct(metrics.capRate)} />
-          <Field label="Annual cash flow" value={money(metrics.annualCashFlow)} />
-          <Field label="Monthly cash flow" value={money(metrics.monthlyCashFlow)} />
+          <Field label="Projected annual cash flow" value={money(metrics.annualCashFlow)} />
+          <Field label="Projected monthly cash flow" value={money(metrics.monthlyCashFlow)} />
           <Field label="Cash-on-cash return" value={pct(metrics.cashOnCashReturn)} />
           <Field label="DSCR" value={metrics.dscr !== null ? ratio(metrics.dscr) : DASH} />
           <Field label="DSCR rating" value={metrics.dscrRating ? DSCR_RATING_LABEL[metrics.dscrRating] : DASH} />

@@ -66,7 +66,11 @@ export function AddUnitForm({ propertyId, onDone }: { propertyId: string; onDone
           <input type="number" min={0} value={sqft} onChange={(e) => setSqft(e.target.value)} className="rounded-md border border-navy-200 px-3 py-2 text-sm" />
         </label>
       </div>
-      {error && <p className="mt-2 text-xs font-medium text-warning-600">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-xs font-medium text-warning-600">
+          {error}
+        </p>
+      )}
       <button
         type="submit"
         disabled={isPending}

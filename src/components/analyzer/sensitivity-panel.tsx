@@ -166,7 +166,7 @@ function SensitizedMetric({
   return (
     <div>
       <p className="text-xs text-navy-500">{label}</p>
-      <p className={`font-tabular text-xl font-semibold ${positive ? "text-gold-600" : "text-warning-600"}`}>{adjusted}</p>
+      <p className={`font-tabular text-xl font-semibold ${positive ? "text-gold-700" : "text-warning-600"}`}>{adjusted}</p>
       {active && <p className="text-xs text-navy-500">baseline: {baseline}</p>}
     </div>
   );

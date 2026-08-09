@@ -10,7 +10,7 @@ import { RentIncreaseForm } from "./rent-increase-form";
 import { TenantLeaseForm } from "./tenant-lease-form";
 
 const PAYMENT_STATUS_STYLES: Record<RentPaymentStatus, string> = {
-  PAID: "bg-gold-100 text-gold-600",
+  PAID: "bg-gold-100 text-gold-700",
   LATE: "bg-warning-600 text-white",
   UNPAID: "border border-warning-600 text-warning-600",
 };
@@ -83,7 +83,7 @@ export function UnitCard({ propertyId, unit }: { propertyId: string; unit: UnitV
           </div>
 
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={() => setShowIncreaseForm((v) => !v)} className="text-xs font-medium text-gold-600 hover:underline">
+            <button type="button" onClick={() => setShowIncreaseForm((v) => !v)} className="text-xs font-medium text-gold-700 hover:underline">
               {showIncreaseForm ? "Cancel increase" : "Record Rent Increase"}
             </button>
             <button type="button" onClick={handleEndLease} disabled={isPending} className="text-xs font-medium text-warning-600 hover:underline">
@@ -110,7 +110,7 @@ export function UnitCard({ propertyId, unit }: { propertyId: string; unit: UnitV
             <button
               type="button"
               onClick={() => setShowTenantForm(true)}
-              className="rounded-md border border-navy-200 px-3 py-1.5 text-xs font-medium text-navy-700 hover:border-gold-500 hover:text-gold-600"
+              className="rounded-md border border-navy-200 px-3 py-1.5 text-xs font-medium text-navy-700 hover:border-gold-500 hover:text-gold-700"
             >
               + Add Tenant &amp; Lease
             </button>

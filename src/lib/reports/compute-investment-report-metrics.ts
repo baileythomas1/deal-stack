@@ -3,6 +3,7 @@ import {
   calculateCapRate,
   calculateCashFlow,
   calculateCashOnCashReturn,
+  calculateDownPayment,
   calculateDSCR,
   calculateEGI,
   calculateMonthlyMortgagePayment,
@@ -76,12 +77,20 @@ export function computeInvestmentReportMetrics(property: PropertyViewModel): Inv
   const annualCashFlow = noi !== null && annualDebtService !== null ? calculateCashFlow(noi, annualDebtService) : null;
   const monthlyCashFlow = annualCashFlow !== null ? annualCashFlow / 12 : null;
 
-  const downPayment = property.purchasePrice !== null && mortgage !== null ? property.purchasePrice - mortgage.principal : null;
+  const downPayment =
+    property.purchasePrice !== null && mortgage?.downPaymentPercent != null
+      ? calculateDownPayment(property.purchasePrice, mortgage.downPaymentPercent / 100)
+      : null;
+  // Mirrors compute-analysis.ts's cmhcCashCost: only counts toward cash invested
+  // when the premium was paid up front — a financed premium is already inside
+  // mortgage.principal, not cash out of pocket.
+  const cmhcCashCost = mortgage?.isCmhcInsured && !mortgage.cmhcPremiumFinanced ? (mortgage.cmhcPremium ?? 0) : 0;
   const closingCosts =
     (property.closingCostsLegal ?? 0) +
     (property.closingCostsInspection ?? 0) +
     (property.closingCostsAppraisal ?? 0) +
-    (property.landTransferTax ?? 0);
+    (property.landTransferTax ?? 0) +
+    cmhcCashCost;
   const totalCashInvested = downPayment !== null ? calculateTotalCashInvested(downPayment, closingCosts) : null;
   const cashOnCashReturn =
     annualCashFlow !== null && totalCashInvested !== null && totalCashInvested !== 0

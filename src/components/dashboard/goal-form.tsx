@@ -90,7 +90,11 @@ export function GoalForm({ defaultMetric, defaultTargetValue, defaultTargetDate,
           className="rounded-md border border-navy-200 px-3 py-2 text-sm"
         />
       </label>
-      {error && <p className="text-xs font-medium text-warning-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs font-medium text-warning-600">
+          {error}
+        </p>
+      )}
       <button
         type="submit"
         disabled={isPending || !targetValue}

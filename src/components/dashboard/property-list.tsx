@@ -25,7 +25,7 @@ export function PropertyList({ properties }: { properties: DashboardPropertyView
               <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
                 <div>
                   <dt className="text-xs text-navy-500">Projected cash flow</dt>
-                  <dd className={`font-tabular font-medium ${cashFlow === null ? "text-navy-500" : cashFlow >= 0 ? "text-gold-600" : "text-warning-600"}`}>
+                  <dd className={`font-tabular font-medium ${cashFlow === null ? "text-navy-500" : cashFlow >= 0 ? "text-gold-700" : "text-warning-600"}`}>
                     {cashFlow === null ? "No underwriting data" : `${formatCurrency(cashFlow)}/mo`}
                   </dd>
                 </div>

@@ -98,7 +98,7 @@ export function RentIncreaseForm({ propertyId, lease, onDone }: { propertyId: st
       </div>
 
       {timingBlocked && (
-        <p className="mt-3 rounded-md bg-warning-100 p-3 text-xs font-medium text-warning-600">
+        <p role="alert" className="mt-3 rounded-md bg-warning-100 p-3 text-xs font-medium text-warning-600">
           Rent can only be increased once every 12 months. Next eligible date:{" "}
           {formatDate(nextEligibleRentIncreaseDate(lastIncreaseOrStart))}. This can&apos;t be overridden.
         </p>
@@ -106,7 +106,7 @@ export function RentIncreaseForm({ propertyId, lease, onDone }: { propertyId: st
 
       {needsOverride && !timingBlocked && validation && (
         <div className="mt-3 rounded-md bg-warning-100 p-3">
-          <p className="text-xs font-medium text-warning-600">
+          <p role="alert" className="text-xs font-medium text-warning-600">
             This exceeds the Ontario guideline of {(validation.guideline.rate * 100).toFixed(1)}%
             {validation.guideline.isFallback ? ` (${validation.guideline.year} rate — verify the current year's posting)` : ""}. Maximum
             without an override: {formatCurrency(validation.maxAllowed)}.
@@ -135,7 +135,11 @@ export function RentIncreaseForm({ propertyId, lease, onDone }: { propertyId: st
         </div>
       )}
 
-      {serverError && <p className="mt-3 text-xs font-medium text-warning-600">{serverError}</p>}
+      {serverError && (
+        <p role="alert" className="mt-3 text-xs font-medium text-warning-600">
+          {serverError}
+        </p>
+      )}
 
       <div className="mt-3 flex gap-2">
         <button

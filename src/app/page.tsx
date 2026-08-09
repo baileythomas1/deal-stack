@@ -15,7 +15,7 @@ export default function Home() {
 
       <div className="flex items-center gap-6 rounded-lg border border-navy-200 bg-white px-6 py-4 dark:border-navy-700 dark:bg-navy-900">
         <span className="text-sm text-navy-500">Sample cash flow</span>
-        <span className="font-tabular text-2xl font-medium text-gold-600 dark:text-gold-500">
+        <span className="font-tabular text-2xl font-medium text-gold-700 dark:text-gold-500">
           $1,234.56
         </span>
         <span className="font-tabular text-sm font-medium text-warning-600">

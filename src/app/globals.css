@@ -9,7 +9,16 @@
   --color-navy-200: #c3cedd;
   --color-navy-50: #f4f6fa;
 
-  /* Gold — single accent: CTAs + positive metrics */
+  /*
+   * Gold — single accent: CTAs + positive metrics.
+   * gold-700 is text-only (contrast-checked ≥4.5:1 against both white and
+   * gold-100: ~6.3:1 and ~5.1:1 respectively). gold-600/gold-500 are for
+   * backgrounds/borders (e.g. button hover fill against navy-950 text,
+   * ~7.1:1) — they read too light for body-size text on a light surface
+   * (~3.5:1 on white, ~2.9:1 on gold-100, both below WCAG AA) but darkening
+   * them directly would break the background pairing, hence the split token.
+   */
+  --color-gold-700: #7a5a26;
   --color-gold-600: #a9823e;
   --color-gold-500: #c6a15b;
   --color-gold-100: #f1e6d0;
@@ -32,6 +41,7 @@
   --color-navy-500: var(--color-navy-500);
   --color-navy-200: var(--color-navy-200);
   --color-navy-50: var(--color-navy-50);
+  --color-gold-700: var(--color-gold-700);
   --color-gold-600: var(--color-gold-600);
   --color-gold-500: var(--color-gold-500);
   --color-gold-100: var(--color-gold-100);

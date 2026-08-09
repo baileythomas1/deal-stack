@@ -51,7 +51,11 @@ export function TenantLeaseForm({ propertyId, unitId, onDone }: { propertyId: st
         <Field label="Deposit" value={depositAmount} onChange={setDepositAmount} type="number" />
         <Field label="Rent due day" value={rentDueDay} onChange={setRentDueDay} type="number" />
       </div>
-      {error && <p className="mt-2 text-xs font-medium text-warning-600">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-xs font-medium text-warning-600">
+          {error}
+        </p>
+      )}
       <div className="mt-3 flex gap-2">
         <button
           type="submit"

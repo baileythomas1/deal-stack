@@ -126,6 +126,28 @@ describe("syncNotificationsForUser", () => {
     expect(restored.read).toBe(true);
   });
 
+  it("preserves read: true when the alert's content changes but its sourceKey stays the same", async () => {
+    const property = makeProperty({
+      currentMortgage: makeMortgage({ startDate: new Date("2021-04-01"), termMonths: 60, amortizationMonths: 300 }),
+    });
+    // Same mortgage → same sourceKey (`mortgage-renewal-upcoming-{mortgageId}`) at both
+    // dates, but the "renews in N days" message/urgencyDays differ as asOf moves closer
+    // to the (fixed) renewal date — this is the real-world case a resync must handle.
+    const earlierAlerts = computeAlertsForProperty(property, new Date("2026-01-15"));
+    const laterAlerts = computeAlertsForProperty(property, new Date("2026-03-15"));
+
+    await syncNotificationsForUser(USER_ID, earlierAlerts);
+    const stored = [...rows.values()].find((r) => r.kind === "mortgage_renewal_upcoming")!;
+    const originalMessage = stored.message;
+    stored.read = true;
+
+    await syncNotificationsForUser(USER_ID, laterAlerts);
+
+    const updated = [...rows.values()].find((r) => r.kind === "mortgage_renewal_upcoming")!;
+    expect(updated.message).not.toBe(originalMessage);
+    expect(updated.read).toBe(true);
+  });
+
   it("deletes a notification once its alert is no longer active", async () => {
     const alerts = overdueRentAlerts();
     await syncNotificationsForUser(USER_ID, alerts);

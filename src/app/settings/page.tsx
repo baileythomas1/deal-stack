@@ -21,7 +21,7 @@ export default async function SettingsPage() {
           {!isPro && ` (up to ${FREE_TIER_PROPERTY_CAP} owned propert${FREE_TIER_PROPERTY_CAP === 1 ? "y" : "ies"})`}.
         </p>
         <div className="mt-3">{isPro ? <ManageBillingForm /> : <UpgradeForm />}</div>
-        <Link href="/billing" className="mt-3 inline-block text-xs font-medium text-navy-500 hover:text-gold-600">
+        <Link href="/billing" className="mt-3 inline-block text-xs font-medium text-navy-500 hover:text-gold-700">
           View plan details →
         </Link>
       </section>

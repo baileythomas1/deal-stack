@@ -5,7 +5,7 @@ import { MetricRow } from "./metric-row";
 import type { AnalyzerFormState } from "./types";
 
 const DSCR_BADGE_STYLES = {
-  green: "bg-gold-100 text-gold-600",
+  green: "bg-gold-100 text-gold-700",
   amber: "border border-warning-600 text-warning-600",
   red: "bg-warning-600 text-white",
 } as const;
@@ -116,7 +116,7 @@ export function ResultsPanel({ result, form }: { result: AnalysisResult; form: A
       <Section title="Investment Score">
         <div className="flex items-baseline justify-between gap-4 border-b border-navy-200 py-3">
           <span className="text-sm text-navy-700">{"Overall score"}</span>
-          <span className="font-tabular text-2xl font-semibold text-gold-600">{formatScore(result.investmentScore.score)}</span>
+          <span className="font-tabular text-2xl font-semibold text-gold-700">{formatScore(result.investmentScore.score)}</span>
         </div>
         <p className="pt-2 text-xs leading-snug text-navy-500">{METHODOLOGY_INVESTMENT_NOTE}</p>
         <ScoreBreakdownList components={result.investmentScore.components} />

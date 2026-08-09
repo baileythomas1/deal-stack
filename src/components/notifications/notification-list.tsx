@@ -41,7 +41,7 @@ export function NotificationList({ notifications }: { notifications: Notificatio
             type="button"
             onClick={handleMarkAllRead}
             disabled={isPending}
-            className="text-xs font-medium text-navy-500 hover:text-gold-600 disabled:opacity-50"
+            className="text-xs font-medium text-navy-500 hover:text-gold-700 disabled:opacity-50"
           >
             Mark all as read
           </button>
@@ -61,7 +61,7 @@ export function NotificationList({ notifications }: { notifications: Notificatio
                 className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${notification.severity === "warning" ? "bg-warning-600" : "bg-navy-500"}`}
                 aria-hidden="true"
               />
-              <Link href={notification.href} className="flex-1 hover:text-gold-600">
+              <Link href={notification.href} className="flex-1 hover:text-gold-700">
                 <span
                   className={
                     notification.read
@@ -79,7 +79,7 @@ export function NotificationList({ notifications }: { notifications: Notificatio
                   type="button"
                   onClick={() => handleMarkRead(notification.id)}
                   disabled={isPending}
-                  className="shrink-0 text-xs font-medium text-navy-500 hover:text-gold-600 disabled:opacity-50"
+                  className="shrink-0 text-xs font-medium text-navy-500 hover:text-gold-700 disabled:opacity-50"
                 >
                   Mark read
                 </button>

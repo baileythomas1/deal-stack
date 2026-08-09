@@ -42,9 +42,13 @@ export function ConvertToOwnedButton({ form }: { form: AnalyzerFormState }) {
           {isPending ? "Converting…" : "Convert to Owned Property"}
         </button>
       </div>
-      {error && !isLimitReached && <p className="mt-2 text-xs font-medium text-warning-600">{error}</p>}
+      {error && !isLimitReached && (
+        <p role="alert" className="mt-2 text-xs font-medium text-warning-600">
+          {error}
+        </p>
+      )}
       {isLimitReached && (
-        <div className="mt-3 rounded-md border border-warning-600 bg-warning-100 p-3">
+        <div role="alert" className="mt-3 rounded-md border border-warning-600 bg-warning-100 p-3">
           <p className="text-xs font-medium text-warning-600">{PROPERTY_LIMIT_ERROR_MESSAGE}</p>
           <Link
             href="/billing"

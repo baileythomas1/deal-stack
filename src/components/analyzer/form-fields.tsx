@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 const INPUT_CLASSES =
-  "w-full rounded-md border border-navy-200 bg-white px-3 py-2 font-tabular text-sm text-navy-950 focus:border-gold-500 focus:outline-none";
+  "w-full rounded-md border border-navy-200 bg-white px-3 py-2 font-tabular text-sm text-navy-950 focus:border-gold-700 focus:outline-2 focus:outline-offset-2 focus:outline-gold-700";
 
 function FieldLabel({ children }: { children: ReactNode }) {
   return <span className="text-xs font-medium text-navy-700">{children}</span>;

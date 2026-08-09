@@ -163,7 +163,7 @@ export function DealAnalyzerForm({ form, setForm }: { form: AnalyzerFormState; s
           <button
             type="button"
             onClick={addUnit}
-            className="self-start rounded-md border border-navy-200 px-3 py-1.5 text-xs font-medium text-navy-700 hover:border-gold-500 hover:text-gold-600"
+            className="self-start rounded-md border border-navy-200 px-3 py-1.5 text-xs font-medium text-navy-700 hover:border-gold-500 hover:text-gold-700"
           >
             + Add unit
           </button>

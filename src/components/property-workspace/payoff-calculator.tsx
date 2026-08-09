@@ -55,12 +55,12 @@ export function PayoffCalculator({
         <div className="mt-4 grid grid-cols-2 gap-4 rounded-md bg-navy-50 p-4">
           <div>
             <p className="text-xs text-navy-500">New payoff time</p>
-            <p className="font-tabular text-lg font-semibold text-gold-600">{formatMonths(result.acceleratedPayoffMonths)}</p>
+            <p className="font-tabular text-lg font-semibold text-gold-700">{formatMonths(result.acceleratedPayoffMonths)}</p>
             <p className="text-xs text-navy-500">{formatMonths(result.monthsSaved)} sooner</p>
           </div>
           <div>
             <p className="text-xs text-navy-500">Interest saved</p>
-            <p className="font-tabular text-lg font-semibold text-gold-600">{formatCurrency(result.interestSaved)}</p>
+            <p className="font-tabular text-lg font-semibold text-gold-700">{formatCurrency(result.interestSaved)}</p>
           </div>
         </div>
       )}

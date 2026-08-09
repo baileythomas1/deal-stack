@@ -23,13 +23,13 @@ export function QuickActions({ properties }: { properties: DashboardPropertyView
           <>
             <Link
               href={`/properties/${onlyProperty.id}/rent-roll`}
-              className="rounded-md border border-navy-200 px-4 py-2 text-center text-sm font-medium text-navy-700 hover:border-gold-500 hover:text-gold-600"
+              className="rounded-md border border-navy-200 px-4 py-2 text-center text-sm font-medium text-navy-700 hover:border-gold-500 hover:text-gold-700"
             >
               Manage Rent Roll — {onlyProperty.address}
             </Link>
             <Link
               href={`/properties/${onlyProperty.id}/mortgage`}
-              className="rounded-md border border-navy-200 px-4 py-2 text-center text-sm font-medium text-navy-700 hover:border-gold-500 hover:text-gold-600"
+              className="rounded-md border border-navy-200 px-4 py-2 text-center text-sm font-medium text-navy-700 hover:border-gold-500 hover:text-gold-700"
             >
               View Mortgage — {onlyProperty.address}
             </Link>

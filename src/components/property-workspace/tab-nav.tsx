@@ -17,6 +17,7 @@ export function TabNav({ propertyId }: { propertyId: string }) {
           <Link
             key={tab.slug || "overview"}
             href={href}
+            aria-current={isActive ? "page" : undefined}
             className={`whitespace-nowrap border-b-2 px-3 py-3 text-sm font-medium transition-colors ${
               isActive ? "border-gold-500 text-navy-950" : "border-transparent text-navy-500 hover:text-navy-700"
             }`}

@@ -5,7 +5,7 @@ export type MetricTone = "default" | "positive" | "negative";
 
 const TONE_CLASSES: Record<MetricTone, string> = {
   default: "text-navy-950",
-  positive: "text-gold-600",
+  positive: "text-gold-700",
   negative: "text-warning-600",
 };
 

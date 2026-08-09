@@ -48,7 +48,7 @@ export default async function PropertyOverviewPage({ params }: { params: Promise
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-8">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <SnapshotStat
-          label="Monthly Cash Flow"
+          label="Projected Monthly Cash Flow"
           value={cashFlow === null ? "No underwriting data" : formatCurrency(cashFlow / 12)}
           tone={cashFlow === null ? "default" : cashFlow >= 0 ? "positive" : "negative"}
         />
@@ -113,7 +113,7 @@ export default async function PropertyOverviewPage({ params }: { params: Promise
 }
 
 function SnapshotStat({ label, value, tone }: { label: string; value: string; tone: "default" | "positive" | "negative" }) {
-  const toneClass = tone === "positive" ? "text-gold-600" : tone === "negative" ? "text-warning-600" : "text-navy-950";
+  const toneClass = tone === "positive" ? "text-gold-700" : tone === "negative" ? "text-warning-600" : "text-navy-950";
   return (
     <div className="rounded-lg border border-navy-200 bg-white p-4">
       <p className="text-xs font-medium text-navy-500">{label}</p>

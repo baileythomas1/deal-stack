@@ -110,4 +110,54 @@ describe("computeInvestmentReportMetrics", () => {
     expect(metrics.outstandingBalance).toBeNull();
     expect(metrics.currentEquity).toBeNull();
   });
+
+  // Regression coverage for a real discrepancy found in QA: downPayment must come
+  // from the stored downPaymentPercent, not `purchasePrice - mortgage.principal` —
+  // that subtraction silently absorbs a financed CMHC premium as if it reduced the
+  // down payment, and separately never counted an up-front premium as cash invested.
+  it("downPayment and totalCashInvested are unaffected by a FINANCED CMHC premium (premium is inside principal, not cash)", () => {
+    const property = makeProperty({
+      purchasePrice: 500_000,
+      closingCostsLegal: 1_500,
+      closingCostsInspection: 500,
+      closingCostsAppraisal: 300,
+      landTransferTax: 6_475,
+      currentMortgage: makeMortgage({
+        principal: 424_000, // 400,000 base + 24,000 financed CMHC premium
+        downPaymentPercent: 20,
+        isCmhcInsured: true,
+        cmhcPremium: 24_000,
+        cmhcPremiumFinanced: true,
+      }),
+    });
+
+    const metrics = computeInvestmentReportMetrics(property);
+
+    // 500,000 * 20% — must NOT be 500,000 - 424,000 = 76,000 (the old, buggy result).
+    expect(metrics.downPayment).toBe(100_000);
+    expect(metrics.totalCashInvested).toBeCloseTo(100_000 + 1_500 + 500 + 300 + 6_475, 6);
+  });
+
+  it("downPayment and totalCashInvested count an UP-FRONT (non-financed) CMHC premium as cash invested", () => {
+    const property = makeProperty({
+      purchasePrice: 500_000,
+      closingCostsLegal: 1_500,
+      closingCostsInspection: 500,
+      closingCostsAppraisal: 300,
+      landTransferTax: 6_475,
+      currentMortgage: makeMortgage({
+        principal: 400_000,
+        downPaymentPercent: 20,
+        isCmhcInsured: true,
+        cmhcPremium: 24_000,
+        cmhcPremiumFinanced: false,
+      }),
+    });
+
+    const metrics = computeInvestmentReportMetrics(property);
+
+    expect(metrics.downPayment).toBe(100_000);
+    // Old, buggy behavior never added the up-front premium to cash invested at all.
+    expect(metrics.totalCashInvested).toBeCloseTo(100_000 + 1_500 + 500 + 300 + 6_475 + 24_000, 6);
+  });
 });

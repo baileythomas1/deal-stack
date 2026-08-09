@@ -49,7 +49,7 @@ function SummaryTile({
   tone?: "default" | "positive" | "negative";
   footnote?: string;
 }) {
-  const toneClass = tone === "positive" ? "text-gold-600" : tone === "negative" ? "text-warning-600" : "text-navy-950";
+  const toneClass = tone === "positive" ? "text-gold-700" : tone === "negative" ? "text-warning-600" : "text-navy-950";
   return (
     <div className="rounded-lg border border-navy-200 bg-white p-4">
       <p className="text-xs font-medium text-navy-500">{label}</p>
