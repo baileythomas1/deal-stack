@@ -12,6 +12,7 @@ import { PROPERTY_TYPE_OPTIONS } from "@/components/analyzer/types";
 import { formatCurrency, formatDate, formatMonths, formatPercent } from "@/lib/format";
 import { computeMortgageStatus } from "@/components/property-workspace/mortgage-status";
 import { EditPropertyForm } from "@/components/property-workspace/edit-property-form";
+import { DeletePropertyButton } from "@/components/property-workspace/delete-property-button";
 
 export default async function PropertyOverviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -123,6 +124,14 @@ export default async function PropertyOverviewPage({ params }: { params: Promise
         ) : (
           <p className="mt-3 text-sm text-navy-500">No mortgage on file for this property.</p>
         )}
+      </section>
+
+      <section className="rounded-lg border border-warning-600/30 bg-white p-5">
+        <h2 className="font-display text-lg font-semibold text-navy-950">Danger Zone</h2>
+        <p className="mt-1 text-xs text-navy-500">Permanently delete this property and everything under it.</p>
+        <div className="mt-3">
+          <DeletePropertyButton propertyId={property.id} propertyAddress={property.address} />
+        </div>
       </section>
     </div>
   );

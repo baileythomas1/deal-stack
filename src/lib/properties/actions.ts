@@ -55,3 +55,13 @@ export async function updatePropertyDetails(
   revalidatePath(`/properties/${propertyId}`);
   return { ok: true };
 }
+
+/** Cascade-deletes the property's mortgage, units, tenants, leases, and every other child record — see the `onDelete: Cascade` relations in schema.prisma. */
+export async function deleteProperty(propertyId: string): Promise<void> {
+  const user = await requireUser();
+  await assertPropertyOwnership(propertyId, user.id);
+
+  await prisma.property.delete({ where: { id: propertyId } });
+
+  revalidatePath("/dashboard");
+}
