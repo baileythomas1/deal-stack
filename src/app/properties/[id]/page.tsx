@@ -11,6 +11,7 @@ import { getPropertyForCurrentUser } from "@/lib/properties/get-property";
 import { PROPERTY_TYPE_OPTIONS } from "@/components/analyzer/types";
 import { formatCurrency, formatDate, formatMonths, formatPercent } from "@/lib/format";
 import { computeMortgageStatus } from "@/components/property-workspace/mortgage-status";
+import { EditPropertyForm } from "@/components/property-workspace/edit-property-form";
 
 export default async function PropertyOverviewPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -67,6 +68,7 @@ export default async function PropertyOverviewPage({ params }: { params: Promise
       <section className="rounded-lg border border-navy-200 bg-white p-5">
         <h2 className="font-display text-lg font-semibold text-navy-950">Property</h2>
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-3">
+          <Fact label="Address" value={property.address} />
           <Fact label="Type" value={propertyTypeLabel} />
           <Fact label="Units" value={String(property.unitCount)} />
           <Fact label="Bedrooms" value={property.bedrooms !== null ? String(property.bedrooms) : "—"} />
@@ -74,6 +76,20 @@ export default async function PropertyOverviewPage({ params }: { params: Promise
           <Fact label="Square footage" value={property.sqft !== null ? `${property.sqft} sqft` : "—"} />
           <Fact label="Year built" value={property.yearBuilt !== null ? String(property.yearBuilt) : "—"} />
         </dl>
+
+        <details className="mt-4">
+          <summary className="cursor-pointer text-xs font-medium text-navy-500 hover:text-navy-700">Edit details</summary>
+          <div className="mt-3">
+            <EditPropertyForm
+              propertyId={property.id}
+              defaultAddress={property.address}
+              defaultBedrooms={property.bedrooms}
+              defaultBathrooms={property.bathrooms}
+              defaultSqft={property.sqft}
+              defaultYearBuilt={property.yearBuilt}
+            />
+          </div>
+        </details>
       </section>
 
       <section className="rounded-lg border border-navy-200 bg-white p-5">

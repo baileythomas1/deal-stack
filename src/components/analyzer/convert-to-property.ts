@@ -80,6 +80,19 @@ export async function convertAnalysisToProperty(form: AnalyzerFormState): Promis
           startDate,
         },
       },
+
+      // Carries the Analyzer's per-unit labels into real Rent Roll units, so
+      // the count/labels don't have to be re-typed. Rent itself can't come
+      // along the same way — Lease.rentAmount requires a Tenant, and the
+      // Analyzer never collects a tenant identity — so units land empty of
+      // tenants/leases until the user adds those explicitly in Rent Roll.
+      units: {
+        create: form.income.units.map((unit) => ({
+          label: unit.label.trim() || "Unit",
+          bedrooms: form.property.bedsPerUnit || null,
+          bathrooms: form.property.bathsPerUnit || null,
+        })),
+      },
     },
     select: { id: true },
   });
