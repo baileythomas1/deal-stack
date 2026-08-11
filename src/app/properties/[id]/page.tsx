@@ -1,13 +1,7 @@
 import { notFound } from "next/navigation";
-import {
-  calculateAnnualDebtService,
-  calculateCashFlow,
-  calculateEGI,
-  calculateMonthlyMortgagePayment,
-  calculateNOI,
-  calculateVacancyLoss,
-} from "@/lib/calc";
+import { calculateAnnualDebtService, calculateCashFlow, calculateEGI, calculateMonthlyMortgagePayment, calculateNOI } from "@/lib/calc";
 import { getPropertyForCurrentUser } from "@/lib/properties/get-property";
+import { resolveGrossAnnualRentAndVacancyLoss } from "@/lib/properties/live-financials";
 import { PROPERTY_TYPE_OPTIONS } from "@/components/analyzer/types";
 import { formatCurrency, formatDate, formatMonths, formatPercent } from "@/lib/format";
 import { computeMortgageStatus } from "@/components/property-workspace/mortgage-status";
@@ -22,16 +16,17 @@ export default async function PropertyOverviewPage({ params }: { params: Promise
   const mortgage = property.currentMortgage;
   const mortgageStatus = mortgage ? computeMortgageStatus(mortgage) : null;
 
-  const hasUnderwriting = property.underwrittenGrossAnnualRent !== null;
+  const resolvedRent = resolveGrossAnnualRentAndVacancyLoss(
+    property.liveGrossAnnualRent,
+    property.underwrittenGrossAnnualRent,
+    property.underwrittenVacancyRate
+  );
   let cashFlow: number | null = null;
-  if (hasUnderwriting) {
-    const grossAnnualRent = property.underwrittenGrossAnnualRent ?? 0;
+  if (resolvedRent.hasData) {
     const otherAnnualIncome = property.underwrittenOtherAnnualIncome ?? 0;
-    const vacancyRate = property.underwrittenVacancyRate ?? 0;
     const opexTotal = property.underwrittenOperatingExpensesTotal ?? 0;
 
-    const vacancyLoss = calculateVacancyLoss(grossAnnualRent, vacancyRate);
-    const egi = calculateEGI(grossAnnualRent, otherAnnualIncome, vacancyLoss);
+    const egi = calculateEGI(resolvedRent.grossAnnualRent, otherAnnualIncome, resolvedRent.vacancyLoss);
     const noi = calculateNOI(egi, opexTotal);
 
     const annualDebtService = mortgage

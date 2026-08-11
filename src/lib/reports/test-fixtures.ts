@@ -44,6 +44,7 @@ export function makeProperty(overrides: Partial<PropertyViewModel> = {}): Proper
     underwrittenOtherAnnualIncome: null,
     underwrittenVacancyRate: null,
     underwrittenOperatingExpensesTotal: null,
+    liveGrossAnnualRent: null,
     createdAt: new Date("2024-01-01"),
     currentMortgage: null,
     ...overrides,

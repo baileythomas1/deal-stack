@@ -41,6 +41,39 @@ describe("computePropertyCashFlow", () => {
     });
     expect(computePropertyCashFlow(property)).toBeCloseTo(30_000 / 12, 6);
   });
+
+  // Regression coverage for the "editing Rent Roll doesn't affect any
+  // numbers" report: once a property has real units, live lease rent must
+  // drive gross rent instead of the frozen underwriting snapshot, with a
+  // vacant unit (no active lease) contributing $0 rather than a vacancy-rate
+  // discount on top.
+  it("uses live Rent Roll rent over the underwritten snapshot once the property has units", () => {
+    const leased = makeUnit({ id: "u1", activeLease: makeLease({ id: "l1", rentAmount: 1_500 }) });
+    const vacant = makeUnit({ id: "u2", activeLease: null });
+    const property = makeProperty({
+      units: [leased, vacant],
+      underwrittenGrossAnnualRent: 100_000, // stale — should be ignored once units exist
+      underwrittenOtherAnnualIncome: 0,
+      underwrittenVacancyRate: 0.05,
+      underwrittenOperatingExpensesTotal: 0,
+      currentMortgage: null,
+    });
+
+    // Live: 1,500/mo * 12 = 18,000 gross rent, $0 vacancy loss (vacant unit already $0).
+    expect(computePropertyCashFlow(property)).toBeCloseTo(18_000 / 12, 6);
+  });
+
+  it("still falls back to the underwritten snapshot when the property has no units yet", () => {
+    const property = makeProperty({
+      units: [],
+      underwrittenGrossAnnualRent: 36_000,
+      underwrittenOtherAnnualIncome: 0,
+      underwrittenVacancyRate: 0,
+      underwrittenOperatingExpensesTotal: 0,
+      currentMortgage: null,
+    });
+    expect(computePropertyCashFlow(property)).toBeCloseTo(36_000 / 12, 6);
+  });
 });
 
 describe("computePropertyEquity", () => {

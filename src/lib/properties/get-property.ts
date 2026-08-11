@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateUser } from "@/lib/get-or-create-user";
+import { computeLiveGrossAnnualRent } from "./live-financials";
 import type { PropertyType, PropertyStatus, RateType } from "@/generated/prisma/enums";
 
 /**
@@ -58,6 +59,8 @@ export interface PropertyViewModel {
   underwrittenOtherAnnualIncome: number | null;
   underwrittenVacancyRate: number | null;
   underwrittenOperatingExpensesTotal: number | null;
+  /** Sum of active-lease rent across real Rent Roll units, annualized — `null` when the property has no Unit rows yet. See src/lib/properties/live-financials.ts. */
+  liveGrossAnnualRent: number | null;
   createdAt: Date;
   currentMortgage: MortgageViewModel | null;
 }
@@ -79,11 +82,17 @@ export const getPropertyForCurrentUser = cache(async (propertyId: string): Promi
 
   const property = await prisma.property.findFirst({
     where: { id: propertyId, portfolio: { userId: user.id } },
-    include: { mortgages: { orderBy: { startDate: "desc" }, take: 1 } },
+    include: {
+      mortgages: { orderBy: { startDate: "desc" }, take: 1 },
+      units: { include: { leases: { where: { status: "ACTIVE" }, take: 1 } } },
+    },
   });
   if (!property) return null;
 
   const mortgage = property.mortgages[0] ?? null;
+  const liveGrossAnnualRent = computeLiveGrossAnnualRent(
+    property.units.map((unit) => ({ activeLeaseRentAmount: unit.leases[0] ? unit.leases[0].rentAmount.toNumber() : null }))
+  );
 
   return {
     id: property.id,
@@ -108,6 +117,7 @@ export const getPropertyForCurrentUser = cache(async (propertyId: string): Promi
     underwrittenOtherAnnualIncome: toNumberOrNull(property.underwrittenOtherAnnualIncome),
     underwrittenVacancyRate: toNumberOrNull(property.underwrittenVacancyRate),
     underwrittenOperatingExpensesTotal: toNumberOrNull(property.underwrittenOperatingExpensesTotal),
+    liveGrossAnnualRent,
     createdAt: property.createdAt,
     currentMortgage: mortgage
       ? {

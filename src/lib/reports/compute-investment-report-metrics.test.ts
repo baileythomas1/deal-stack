@@ -160,4 +160,39 @@ describe("computeInvestmentReportMetrics", () => {
     // Old, buggy behavior never added the up-front premium to cash invested at all.
     expect(metrics.totalCashInvested).toBeCloseTo(100_000 + 1_500 + 500 + 300 + 6_475 + 24_000, 6);
   });
+
+  // Regression coverage for the "editing Rent Roll doesn't affect any numbers"
+  // report: live Rent Roll rent must take over from the frozen underwriting
+  // snapshot once the property has units, with zero vacancy-rate haircut
+  // (real per-unit vacancy is already reflected in the live sum).
+  it("uses live Rent Roll rent over the underwritten snapshot when the property has units", () => {
+    const property = makeProperty({
+      underwrittenGrossAnnualRent: 48_000,
+      underwrittenOtherAnnualIncome: 1_200,
+      underwrittenVacancyRate: 0.05,
+      underwrittenOperatingExpensesTotal: 12_000,
+      liveGrossAnnualRent: 42_000,
+    });
+
+    const metrics = computeInvestmentReportMetrics(property);
+
+    expect(metrics.grossAnnualRent).toBe(42_000);
+    expect(metrics.vacancyLoss).toBe(0);
+    expect(metrics.egi).toBeCloseTo(42_000 + 1_200, 6);
+  });
+
+  it("still falls back to the underwritten snapshot (with its vacancy rate) when the property has no units yet", () => {
+    const property = makeProperty({
+      underwrittenGrossAnnualRent: 48_000,
+      underwrittenOtherAnnualIncome: 1_200,
+      underwrittenVacancyRate: 0.05,
+      underwrittenOperatingExpensesTotal: 12_000,
+      liveGrossAnnualRent: null,
+    });
+
+    const metrics = computeInvestmentReportMetrics(property);
+
+    expect(metrics.grossAnnualRent).toBe(48_000);
+    expect(metrics.vacancyLoss).toBeCloseTo(2_400, 6);
+  });
 });

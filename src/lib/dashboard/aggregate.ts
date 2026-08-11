@@ -1,12 +1,6 @@
-import {
-  calculateAnnualDebtService,
-  calculateCashFlow,
-  calculateEGI,
-  calculateMonthlyMortgagePayment,
-  calculateNOI,
-  calculateVacancyLoss,
-} from "@/lib/calc";
+import { calculateAnnualDebtService, calculateCashFlow, calculateEGI, calculateMonthlyMortgagePayment, calculateNOI } from "@/lib/calc";
 import { computeMortgageStatus } from "@/components/property-workspace/mortgage-status";
+import { computeLiveGrossAnnualRent, resolveGrossAnnualRentAndVacancyLoss } from "@/lib/properties/live-financials";
 import type { DashboardGoalViewModel, DashboardPropertyViewModel } from "./get-dashboard-data";
 
 export interface AnnualFinancials {
@@ -17,20 +11,26 @@ export interface AnnualFinancials {
 /**
  * NOI + annual debt service for a property — shared by
  * `computePropertyCashFlow` and the DSCR alert rule so that math isn't
- * duplicated between `aggregate.ts` and `alerts.ts`. `null` when the
- * property has no underwriting snapshot at all (a brand-new conversion
- * with nothing entered yet).
+ * duplicated between `aggregate.ts` and `alerts.ts`. Prefers live Rent Roll
+ * rent over the frozen underwriting snapshot whenever the property has
+ * units (see live-financials.ts). `null` when there's neither — a
+ * brand-new conversion with nothing entered yet.
  */
 export function computeAnnualFinancials(property: DashboardPropertyViewModel): AnnualFinancials | null {
-  if (property.underwrittenGrossAnnualRent === null) return null;
+  const liveGrossAnnualRent = computeLiveGrossAnnualRent(
+    property.units.map((unit) => ({ activeLeaseRentAmount: unit.activeLease?.rentAmount ?? null }))
+  );
+  const resolvedRent = resolveGrossAnnualRentAndVacancyLoss(
+    liveGrossAnnualRent,
+    property.underwrittenGrossAnnualRent,
+    property.underwrittenVacancyRate
+  );
+  if (!resolvedRent.hasData) return null;
 
-  const grossAnnualRent = property.underwrittenGrossAnnualRent;
   const otherAnnualIncome = property.underwrittenOtherAnnualIncome ?? 0;
-  const vacancyRate = property.underwrittenVacancyRate ?? 0;
   const opexTotal = property.underwrittenOperatingExpensesTotal ?? 0;
 
-  const vacancyLoss = calculateVacancyLoss(grossAnnualRent, vacancyRate);
-  const egi = calculateEGI(grossAnnualRent, otherAnnualIncome, vacancyLoss);
+  const egi = calculateEGI(resolvedRent.grossAnnualRent, otherAnnualIncome, resolvedRent.vacancyLoss);
   const noi = calculateNOI(egi, opexTotal);
 
   const annualDebtService = property.currentMortgage
@@ -48,10 +48,12 @@ export function computeAnnualFinancials(property: DashboardPropertyViewModel): A
 
 /**
  * Projected monthly cash flow — same computation as the Overview tab's
- * `cashFlow` variable, divided by 12. This is the underwriting-snapshot
- * projection, NOT adjusted for live Rent Roll state (vacancies, unpaid
- * rent this cycle) — callers must label it "Projected", never plot a `null`
- * as $0.
+ * `cashFlow` variable, divided by 12. Gross rent reflects live Rent Roll
+ * occupancy once the property has units (see `computeAnnualFinancials`);
+ * other income, vacancy rate (when falling back to the snapshot), and
+ * operating expenses are still the frozen underwriting figures, and this
+ * is NOT adjusted for unpaid rent this cycle — callers must label it
+ * "Projected", never plot a `null` as $0.
  */
 export function computePropertyCashFlow(property: DashboardPropertyViewModel): number | null {
   const financials = computeAnnualFinancials(property);

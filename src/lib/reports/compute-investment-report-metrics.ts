@@ -9,11 +9,11 @@ import {
   calculateMonthlyMortgagePayment,
   calculateNOI,
   calculateTotalCashInvested,
-  calculateVacancyLoss,
   getDscrRating,
   type DscrRating,
 } from "@/lib/calc";
 import { computeMortgageStatus } from "@/components/property-workspace/mortgage-status";
+import { resolveGrossAnnualRentAndVacancyLoss } from "@/lib/properties/live-financials";
 import type { PropertyViewModel } from "@/lib/properties/get-property";
 
 export interface InvestmentReportMetrics {
@@ -49,7 +49,11 @@ export function computeInvestmentReportMetrics(property: PropertyViewModel): Inv
   const mortgage = property.currentMortgage;
   const mortgageStatus = mortgage ? computeMortgageStatus(mortgage) : null;
 
-  const hasUnderwriting = property.underwrittenGrossAnnualRent !== null;
+  const resolvedRent = resolveGrossAnnualRentAndVacancyLoss(
+    property.liveGrossAnnualRent,
+    property.underwrittenGrossAnnualRent,
+    property.underwrittenVacancyRate
+  );
   let grossAnnualRent: number | null = null;
   let vacancyLoss: number | null = null;
   let egi: number | null = null;
@@ -57,13 +61,12 @@ export function computeInvestmentReportMetrics(property: PropertyViewModel): Inv
   let noi: number | null = null;
   let capRate: number | null = null;
 
-  if (hasUnderwriting) {
-    grossAnnualRent = property.underwrittenGrossAnnualRent ?? 0;
+  if (resolvedRent.hasData) {
+    grossAnnualRent = resolvedRent.grossAnnualRent;
+    vacancyLoss = resolvedRent.vacancyLoss;
     const otherAnnualIncome = property.underwrittenOtherAnnualIncome ?? 0;
-    const vacancyRate = property.underwrittenVacancyRate ?? 0;
     operatingExpensesTotal = property.underwrittenOperatingExpensesTotal ?? 0;
 
-    vacancyLoss = calculateVacancyLoss(grossAnnualRent, vacancyRate);
     egi = calculateEGI(grossAnnualRent, otherAnnualIncome, vacancyLoss);
     noi = calculateNOI(egi, operatingExpensesTotal);
     capRate = property.purchasePrice !== null ? calculateCapRate(noi, property.purchasePrice) : null;
